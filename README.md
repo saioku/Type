@@ -48,7 +48,7 @@ V1 delivers the complete timed typing test: randomized prompts, 15/30/60-second
 modes, speed and accuracy scoring, an interactive results graph, and a quiet,
 responsive interface.
 
-#### Typing test
+#### Typing
 
 ![Type V1 typing test screen](docs/screenshots/v1-test.png)
 
