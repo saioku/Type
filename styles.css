@@ -141,30 +141,33 @@ button {
 .shortcut-hint {
   position: absolute;
   top: calc(100% + 7px);
-  right: 0;
-  padding: 4px 7px;
+  left: 50%;
+  display: grid;
+  width: 44px;
+  height: 34px;
+  place-items: center;
   border: 1px solid #e8e6df;
-  border-radius: 5px;
+  border-radius: 7px;
   background: #fff;
   color: #77766f;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 13px;
+  font-size: 18px;
   line-height: 1;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(-3px);
+  transform: translate(-50%, -3px);
   transition: opacity 160ms ease, transform 160ms ease;
 }
 
 .shortcut-hint.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(-50%, 0);
 }
 
 .icon-button:hover .shortcut-hint,
 .icon-button:focus-visible .shortcut-hint {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(-50%, 0);
 }
 
 .test {
