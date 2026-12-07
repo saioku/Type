@@ -171,13 +171,9 @@ function showTabShortcutHint() {
   }
 
   tabShortcutHintShown = true;
-  tabShortcutHint.hidden = false;
   requestAnimationFrame(() => tabShortcutHint.classList.add("is-visible"));
   window.setTimeout(() => {
     tabShortcutHint.classList.remove("is-visible");
-    window.setTimeout(() => {
-      tabShortcutHint.hidden = true;
-    }, 180);
   }, 1800);
 
   try {

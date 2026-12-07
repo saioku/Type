@@ -157,6 +157,12 @@ button {
   transform: translateY(0);
 }
 
+.icon-button:hover .shortcut-hint,
+.icon-button:focus-visible .shortcut-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .test {
   width: min(100%, 1600px);
   margin: auto 0;
