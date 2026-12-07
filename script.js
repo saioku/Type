@@ -6,10 +6,12 @@ const cursor = document.querySelector("#cursor");
 const timer = document.querySelector("#timer");
 const result = document.querySelector("#result");
 const focusOverlay = document.querySelector("#focus-overlay");
+const tabShortcutHint = document.querySelector("#tab-shortcut-hint");
 const durationButtons = [...document.querySelectorAll(".duration-option")];
 const trendChart = document.querySelector("#trend-chart");
 const svgNamespace = "http://www.w3.org/2000/svg";
 const ONLINE_WORD_SOURCE = "https://cdn.jsdelivr.net/npm/random-words@2.0.1/+esm";
+const TAB_HINT_STORAGE_KEY = "type-tab-shortcut-hint-seen";
 const INITIAL_WORD_COUNT = 60;
 const APPENDED_WORD_COUNT = 60;
 const REFILL_THRESHOLD = 180;
@@ -32,6 +34,7 @@ let focusReturnTimer = 0;
 let finished = false;
 let chartGeometry;
 let chartHoverElements;
+let tabShortcutHintShown = false;
 
 function normalizeWordList(words) {
   if (!Array.isArray(words)) {
@@ -153,6 +156,35 @@ function resetTest() {
   lastSampledSecond = 0;
   hideFocusOverlay();
   input.focus({ preventScroll: true });
+}
+
+function showTabShortcutHint() {
+  if (tabShortcutHintShown) return;
+
+  try {
+    if (localStorage.getItem(TAB_HINT_STORAGE_KEY) === "true") {
+      tabShortcutHintShown = true;
+      return;
+    }
+  } catch (error) {
+    console.warn("Could not check whether the Tab shortcut hint was seen.", error);
+  }
+
+  tabShortcutHintShown = true;
+  tabShortcutHint.hidden = false;
+  requestAnimationFrame(() => tabShortcutHint.classList.add("is-visible"));
+  window.setTimeout(() => {
+    tabShortcutHint.classList.remove("is-visible");
+    window.setTimeout(() => {
+      tabShortcutHint.hidden = true;
+    }, 180);
+  }, 1800);
+
+  try {
+    localStorage.setItem(TAB_HINT_STORAGE_KEY, "true");
+  } catch (error) {
+    console.warn("Could not save that the Tab shortcut hint was seen.", error);
+  }
 }
 
 function showFocusOverlay() {
@@ -529,7 +561,10 @@ input.addEventListener("keydown", (event) => {
 typingArea.addEventListener("click", () => {
   if (!finished) input.focus({ preventScroll: true });
 });
-document.querySelector("#restart").addEventListener("click", resetTest);
+document.querySelector("#restart").addEventListener("click", () => {
+  resetTest();
+  showTabShortcutHint();
+});
 document.querySelector("#again").addEventListener("click", resetTest);
 
 durationButtons.forEach((button) => {
@@ -557,9 +592,15 @@ focusOverlay.addEventListener("click", () => {
 trendChart.addEventListener("pointermove", updateChartHover);
 trendChart.addEventListener("pointerleave", hideChartHover);
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Tab" && !event.shiftKey && !finished) {
+  if (
+    event.key === "Tab" &&
+    !event.shiftKey &&
+    !event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey
+  ) {
     event.preventDefault();
-    input.focus({ preventScroll: true });
+    resetTest();
   }
 });
 
@@ -569,3 +610,24 @@ window.addEventListener("online", loadOnlineWordBank);
 if (document.visibilityState === "hidden" || !document.hasFocus()) {
   showFocusOverlay();
 }
+
+const trustedThemeOrigins = new Set([
+  window.location.origin,
+  "http://localhost:4321",
+  "http://127.0.0.1:4321",
+]);
+
+window.addEventListener("message", (event) => {
+  if (
+    !trustedThemeOrigins.has(event.origin) ||
+    event.source !== window.parent ||
+    typeof event.data !== "object" ||
+    event.data === null ||
+    event.data.type !== "saioku-theme" ||
+    (event.data.theme !== "light" && event.data.theme !== "dark")
+  ) {
+    return;
+  }
+
+  document.documentElement.dataset.theme = event.data.theme;
+});

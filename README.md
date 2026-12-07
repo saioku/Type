@@ -26,6 +26,13 @@ python3 -m http.server 8000
 Then open [http://localhost:8000](http://localhost:8000). The bundled word list
 works offline; the online list is used when a connection is available.
 
+## Publish
+
+The app is published at [https://saioku.github.io/Type/](https://saioku.github.io/Type/)
+from this repository's `main` branch. Pushing changes to `main` automatically
+deploys the app, which the saioku website embeds directly. To enable deployment,
+set the repository's GitHub Pages source to **GitHub Actions**.
+
 ## Project files
 
 | File | Purpose |
