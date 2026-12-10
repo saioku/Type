@@ -72,6 +72,20 @@ button {
   padding: clamp(24px, 4vh, 48px) clamp(24px, 6vw, 112px);
 }
 
+:root[data-embedded="true"] body {
+  min-height: 0;
+}
+
+:root[data-embedded="true"] .app {
+  min-height: 0;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+:root[data-embedded="true"] .test {
+  margin: 0;
+}
+
 .topbar {
   display: grid;
   width: min(100%, 1600px);
@@ -241,7 +255,7 @@ button {
 
 .typing-area {
   position: relative;
-  min-height: clamp(240px, 34vh, 520px);
+  min-height: clamp(180px, 26vh, 360px);
 }
 
 .typing-copy {
@@ -325,7 +339,17 @@ button {
 }
 
 .typing-area.is-finished {
-  min-height: clamp(360px, 42vh, 500px);
+  min-height: 0;
+}
+
+.typing-area.is-finished .typing-copy {
+  display: none;
+}
+
+.typing-area.is-finished .result {
+  position: relative;
+  inset: auto;
+  width: 100%;
 }
 
 .result[hidden] {
@@ -544,7 +568,7 @@ button {
   }
 
   .typing-area {
-    min-height: clamp(220px, 36svh, 420px);
+    min-height: clamp(170px, 28svh, 320px);
   }
 
   .typing-copy {
@@ -555,10 +579,6 @@ button {
 
   .cursor {
     height: 29px;
-  }
-
-  .typing-area.is-finished {
-    min-height: clamp(400px, 64svh, 560px);
   }
 
   .result {

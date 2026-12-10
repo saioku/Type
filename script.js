@@ -1,6 +1,7 @@
 const textLayer = document.querySelector("#text-layer");
 const typingCopy = document.querySelector("#typing-copy");
 const typingArea = document.querySelector("#typing-area");
+const app = document.querySelector(".app");
 const input = document.querySelector("#typing-input");
 const cursor = document.querySelector("#cursor");
 const timer = document.querySelector("#timer");
@@ -15,6 +16,13 @@ const TAB_HINT_STORAGE_KEY = "type-tab-shortcut-hint-seen";
 const INITIAL_WORD_COUNT = 60;
 const APPENDED_WORD_COUNT = 60;
 const REFILL_THRESHOLD = 180;
+const embeddedApp = window.self !== window.top;
+const trustedParentOrigins = new Set([
+  window.location.origin,
+  "http://localhost:4321",
+  "http://127.0.0.1:4321",
+]);
+const parentOrigin = document.referrer ? new URL(document.referrer).origin : null;
 const bundledWordBank = normalizeWordList(window.TYPE_OFFLINE_WORDS);
 
 let duration = 15;
@@ -156,6 +164,7 @@ function resetTest() {
   lastSampledSecond = 0;
   hideFocusOverlay();
   input.focus({ preventScroll: true });
+  reportEmbeddedHeight();
 }
 
 function showTabShortcutHint() {
@@ -192,6 +201,15 @@ function showFocusOverlay() {
 function hideFocusOverlay() {
   window.clearTimeout(focusReturnTimer);
   focusOverlay.hidden = true;
+}
+
+function reportEmbeddedHeight() {
+  if (!embeddedApp || !app || !parentOrigin || !trustedParentOrigins.has(parentOrigin)) return;
+
+  window.parent.postMessage(
+    { type: "saioku-height", height: Math.ceil(app.scrollHeight) },
+    parentOrigin,
+  );
 }
 
 function handleWindowFocus() {
@@ -486,6 +504,7 @@ function finishTest() {
   document.querySelector("#result-accuracy").textContent = `${accuracy}%`;
   drawTrendChart(graphDuration);
   result.hidden = false;
+  reportEmbeddedHeight();
 }
 
 function moveCursor() {
@@ -572,6 +591,7 @@ durationButtons.forEach((button) => {
 });
 
 window.addEventListener("resize", updateCursor);
+window.addEventListener("resize", reportEmbeddedHeight);
 window.addEventListener("blur", showFocusOverlay);
 window.addEventListener("focus", handleWindowFocus);
 document.addEventListener("visibilitychange", () => {
@@ -603,22 +623,31 @@ document.addEventListener("keydown", (event) => {
 resetTest();
 loadOnlineWordBank();
 window.addEventListener("online", loadOnlineWordBank);
+if (embeddedApp && app) {
+  const appResizeObserver = new ResizeObserver(reportEmbeddedHeight);
+  appResizeObserver.observe(app);
+}
 if (document.visibilityState === "hidden" || !document.hasFocus()) {
   showFocusOverlay();
 }
 
-const trustedThemeOrigins = new Set([
-  window.location.origin,
-  "http://localhost:4321",
-  "http://127.0.0.1:4321",
-]);
-
 window.addEventListener("message", (event) => {
   if (
-    !trustedThemeOrigins.has(event.origin) ||
+    !trustedParentOrigins.has(event.origin) ||
     event.source !== window.parent ||
     typeof event.data !== "object" ||
-    event.data === null ||
+    event.data === null
+  ) {
+    return;
+  }
+
+  if (event.data.type === "saioku-focus") {
+    hideFocusOverlay();
+    if (!finished) input.focus({ preventScroll: true });
+    return;
+  }
+
+  if (
     event.data.type !== "saioku-theme" ||
     (event.data.theme !== "light" && event.data.theme !== "dark")
   ) {

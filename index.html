@@ -6,6 +6,10 @@
     <meta name="theme-color" content="#f6f5f1" />
     <title>Type — a quiet typing test</title>
     <script>
+      if (window.self !== window.top) {
+        document.documentElement.dataset.embedded = "true";
+      }
+
       try {
         const savedTheme = localStorage.getItem("saioku-theme");
         document.documentElement.dataset.theme =
