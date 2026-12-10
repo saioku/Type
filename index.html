@@ -5,6 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f6f5f1" />
     <title>Type — a quiet typing test</title>
+    <script>
+      try {
+        const savedTheme = localStorage.getItem("saioku-theme");
+        document.documentElement.dataset.theme =
+          savedTheme === "dark" || savedTheme === "light"
+            ? savedTheme
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      } catch (error) {
+        console.error("Unable to read the saved theme preference.", error);
+        document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+    </script>
     <link rel="stylesheet" href="styles.css" />
     <script src="word-bank.js" defer></script>
     <script src="script.js" defer></script>
